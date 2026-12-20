@@ -4,13 +4,14 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { DISTRICTS } from "@/lib/districts";
+import { BRAND } from "@/lib/palette";
 
 export type DistrictStat = { district: string; refer: number; answer: number; refuse: number };
 
 const GAP = 1.15;
 const CENTER = new THREE.Vector3(3 * GAP, 0, 2.5 * GAP);
-const LOW = new THREE.Color("#94a3b8");
-const HIGH = new THREE.Color("#c2410c");
+const LOW = new THREE.Color(BRAND.slate);
+const HIGH = new THREE.Color(BRAND.accent);
 const tilePos = (col: number, row: number) => new THREE.Vector3(col * GAP, 0, row * GAP).sub(CENTER);
 
 function Tile({ name, col, row, refer, max, selected, onSelect }: {
@@ -35,7 +36,7 @@ function Tile({ name, col, row, refer, max, selected, onSelect }: {
       onPointerOut={() => (document.body.style.cursor = "")}
     >
       <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color={color} emissive={selected ? "#f59e0b" : "#000000"} emissiveIntensity={selected ? 0.45 : 0} roughness={0.6} />
+      <meshStandardMaterial color={color} emissive={selected ? BRAND.amber : "#000000"} emissiveIntensity={selected ? 0.45 : 0} roughness={0.6} />
     </mesh>
   );
 }

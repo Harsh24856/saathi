@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { pageUrl, type Citation, type Lang } from "@/lib/api";
 import { t } from "@/lib/strings";
+import { BRAND } from "@/lib/palette";
 
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -43,7 +44,7 @@ export function GuidelineReader({ citation, lang, onClose }: { citation: Citatio
       const p = place();
       glass = new LiquidGlass({
         background: el, width: p.w, height: p.h, x: p.x, y: p.y,
-        radius: 18, scale: 38, depth: 28, chroma: 0.06, tint: 0.06, tintColor: "#c2410c", zIndex: 60,
+        radius: 18, scale: 38, depth: 28, chroma: 0.06, tint: 0.06, tintColor: BRAND.accent, zIndex: 60,
       });
     });
     const onResize = () => {
@@ -59,7 +60,7 @@ export function GuidelineReader({ citation, lang, onClose }: { citation: Citatio
   }, [loaded, box?.x, box?.y, box?.w, box?.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${citation.title}, ${t("page", lang)} ${citation.page}`} className="fixed inset-0 z-50 flex flex-col bg-ink/85 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-label={`${citation.title}, ${t("page", lang)} ${citation.page}`} className="fixed inset-0 z-50 flex flex-col bg-zinc-950/90 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-4 px-4 py-3 text-white">
         <p className="min-w-0 truncate text-sm">
           {citation.title}, {t("page", lang)} {citation.page}

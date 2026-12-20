@@ -3,12 +3,13 @@
 import { MeshGradient } from "@paper-design/shaders-react";
 import { useImperativeHandle, useRef, type ComponentRef, type Ref } from "react";
 import type { Tier } from "@/lib/tier";
+import { BRAND } from "@/lib/palette";
 
 export type OrbHandle = { setLevel(level: number): void };
 // The div Paper renders carries its ShaderMount; setSpeed changes speed without a React render.
 type PaperDiv = ComponentRef<typeof MeshGradient>;
 
-const COLORS = ["#c2410c", "#f59e0b", "#fb7185", "#7c2d12"];
+const COLORS = [BRAND.accent, BRAND.amber, BRAND.rose, BRAND.ember];
 
 /** The voice orb. Its speed follows the microphone level, set from outside without a re-render.
  *  One small WebGL context; on the low tier a CSS gradient that scales instead. */

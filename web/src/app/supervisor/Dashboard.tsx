@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhenVisible } from "@/components/WhenVisible";
 import type { DistrictStat } from "@/components/DistrictMap";
@@ -12,6 +13,7 @@ const DistrictMap = dynamic(() => import("@/components/DistrictMap").then((m) =>
 type Stats = {
   days: number;
   districts: DistrictStat[];
+  totals: { refer: number; answer: number; refuse: number };
   topics: { file: string; title: string; page: number; count: number; snippet: string }[];
 };
 
@@ -39,19 +41,22 @@ export function Dashboard() {
 
   const byName = new Map(stats?.districts.map((d) => [d.district, d]));
   const pick = selected ? byName.get(selected) : null;
-  const total = (stats?.districts ?? []).reduce((n, d) => ({ refer: n.refer + d.refer, answer: n.answer + d.answer, refuse: n.refuse + d.refuse }), { refer: 0, answer: 0, refuse: 0 });
+  const total = stats?.totals ?? { refer: 0, answer: 0, refuse: 0 };
   const empty = stats && stats.districts.length === 0;
 
   return (
     <main className="mx-auto grid min-h-[100dvh] w-full max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1fr_360px] lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-4 lg:col-span-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Referrals by district</h1>
+          <Link href="/" className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
+            Saathi
+          </Link>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Referrals by district</h1>
           <p className="text-muted">Punjab. From questions asked in Saathi; no question text or names are kept.</p>
         </div>
         <div role="radiogroup" aria-label="Time range" className="flex rounded-full border border-line bg-surface p-1">
           {RANGES.map((d) => (
-            <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1.5 text-sm ${days === d ? "bg-accent text-white" : "text-muted"}`}>
+            <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1.5 text-sm ${days === d ? "bg-accent text-on-accent" : "text-muted"}`}>
               {d} days
             </button>
           ))}
@@ -59,7 +64,7 @@ export function Dashboard() {
       </header>
 
       <section aria-label="Map" className="relative min-h-[420px] overflow-hidden rounded-2xl border border-line bg-surface lg:min-h-[560px]">
-        {failed && <p className="p-6 text-danger">Could not load usage. Check that the Saathi API is running, then reload.</p>}
+        {failed && <p className="p-6 text-danger">Could not load usage. Reload to try again.</p>}
         {!stats && !failed && <div className="absolute inset-0 animate-pulse bg-line/40" />}
         {stats && tier !== "low" && (
           <WhenVisible className="absolute inset-0">
@@ -72,7 +77,7 @@ export function Dashboard() {
             {DISTRICTS.map((d) => {
               const refer = byName.get(d.name)?.refer ?? 0;
               return (
-                <button key={d.name} onClick={() => setSelected(d.name)} style={{ gridColumn: d.col + 1, gridRow: d.row + 1, opacity: 0.35 + Math.min(refer, 10) / 15 }} className="aspect-square rounded-md bg-accent text-[10px] text-white" title={d.name}>
+                <button key={d.name} onClick={() => setSelected(d.name)} style={{ gridColumn: d.col + 1, gridRow: d.row + 1, opacity: 0.35 + Math.min(refer, 10) / 15 }} className="aspect-square rounded-md bg-accent text-[10px] text-on-accent" title={d.name}>
                   {refer || ""}
                 </button>
               );
@@ -81,7 +86,9 @@ export function Dashboard() {
         )}
         {empty && (
           <p className="pointer-events-none absolute inset-x-0 bottom-0 m-4 rounded-xl bg-bg/90 p-4 text-sm">
-            No questions in the last {days} days. Tiles rise as workers in each district use Saathi.
+            {total.refer + total.answer + total.refuse > 0
+              ? `None of the last ${days} days' questions had a district set. Tiles rise as workers pick their district in Saathi.`
+              : `No questions in the last ${days} days. Tiles rise as workers in each district use Saathi.`}
           </p>
         )}
       </section>

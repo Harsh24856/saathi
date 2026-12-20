@@ -2,6 +2,7 @@
 
 import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
+import { BRAND } from "@/lib/palette";
 
 /** A guideline page with a draggable glass lens. The page is an <img> (DOM), which the lens clones;
  *  it would refract nothing over a canvas. The lens is position:fixed, so it follows the page on scroll. */
@@ -27,7 +28,7 @@ export function LensDemo({ src, alt }: { src: string; alt: string }) {
       const size = Math.min(220, r.width * 0.5);
       glass = new LiquidGlass({
         background: el, width: size, height: size * 0.62, radius: 28, x: r.left + r.width * 0.3, y: r.top + r.height * 0.35,
-        scale: 52, depth: 34, chroma: 0.08, edge: 0.6, tint: 0.04, tintColor: "#c2410c", zIndex: 20,
+        scale: 52, depth: 34, chroma: 0.08, edge: 0.6, tint: 0.04, tintColor: BRAND.accent, zIndex: 20,
       });
       gsap.ticker.add(follow);
     });

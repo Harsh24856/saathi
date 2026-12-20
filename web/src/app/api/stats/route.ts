@@ -4,7 +4,7 @@ import { db } from "@/lib/server/db";
 export async function GET(request: Request) {
   const days = Math.min(365, Math.max(1, Number(new URL(request.url).searchParams.get("days")) || 30));
   const sql = db();
-  const [districts, topics] = await Promise.all([
+  const [districts, topics, [totals]] = await Promise.all([
     sql.query(
       `select district, count(*) filter (where kind = 'refer')::int as refer, count(*) filter (where kind = 'answer')::int as answer,
               count(*) filter (where kind = 'refuse')::int as refuse
@@ -20,6 +20,13 @@ export async function GET(request: Request) {
        group by e.file, e.page, d.title, d.id order by 4 desc limit 8`,
       [days],
     ),
+    // All events, with or without a district, so "All districts" matches what was asked.
+    sql.query(
+      `select count(*) filter (where kind = 'refer')::int as refer, count(*) filter (where kind = 'answer')::int as answer,
+              count(*) filter (where kind = 'refuse')::int as refuse
+       from events where at > now() - make_interval(days => $1)`,
+      [days],
+    ),
   ]);
-  return Response.json({ days, districts, topics }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ days, districts, topics, totals }, { headers: { "Cache-Control": "no-store" } });
 }
