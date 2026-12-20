@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { LensDemo } from "@/components/LensDemo";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { WhenVisible } from "@/components/WhenVisible";
+import { BRAND, WARM_GRADIENT } from "@/lib/palette";
 import { useTier } from "@/lib/tier";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,8 +17,7 @@ const HeroGradient = dynamic(() => import("@/components/Hero3D").then((m) => m.H
 const LogoMark = dynamic(() => import("@/components/Hero3D").then((m) => m.LogoMark), { ssr: false });
 const WavesBackground = dynamic(() => import("@/components/WavesBackground").then((m) => m.WavesBackground), { ssr: false });
 
-const WARM = "radial-gradient(120% 90% at 20% 20%, #fde6d8, #f59e0b 45%, #c2410c 80%)";
-const flatDisc = <span className="block size-9 rounded-full" style={{ background: WARM }} />;
+const flatDisc = <span className="block size-9 rounded-full" style={{ background: WARM_GRADIENT }} />;
 
 const DANGER = [
   "Bleeding in pregnancy or after birth",
@@ -32,7 +32,7 @@ const DANGER = [
 const STEPS = [
   { title: "Ask", body: "Tap the orb and speak in Punjabi or Hindi, or type. The phone\u2019s own speech recognition turns speech into text." },
   { title: "Search", body: "Keyword and meaning search run together over the guideline pages and their results are merged. Off-topic questions stop here." },
-  { title: "Answer", body: "Claude writes a short answer from those passages only and must cite one. No citation, no answer. The phone reads the reply aloud." },
+  { title: "Answer", body: "A language model writes a short answer from those passages only and must cite one. No citation, no answer. The phone reads the reply aloud." },
 ];
 
 export function Landing() {
@@ -73,7 +73,7 @@ export function Landing() {
               ASHA workers ask in Punjabi or Hindi. Saathi answers from official maternal-health guidelines and shows the page it used.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/ask" className="rounded-full bg-accent px-6 py-3 font-semibold text-white transition active:scale-[0.98]">
+              <Link href="/ask" className="rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition active:scale-[0.98]">
                 Open Saathi
               </Link>
               <a href="#safety" className="rounded-full border border-line px-6 py-3 font-semibold transition hover:bg-surface active:scale-[0.98]">
@@ -81,17 +81,26 @@ export function Landing() {
               </a>
             </div>
           </div>
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] sm:aspect-[4/3] lg:aspect-[4/5]" style={{ background: WARM }}>
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(76dvh,720px)]" style={{ background: WARM_GRADIENT }}>
             {webgl && (
               <WhenVisible className="absolute inset-0">
                 <HeroGradient dense={tier === "high"} />
               </WhenVisible>
             )}
+            {/* A real answer from the live app (Hindi, iron tablets), shown as the app shows it. */}
+            <figure className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/40 bg-white/80 p-5 text-zinc-900 shadow-[0_24px_60px_-24px_rgba(124,45,18,0.7)] backdrop-blur-md sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-sm">
+              <figcaption className="text-xs font-medium text-zinc-600">Asked in Hindi</figcaption>
+              <p lang="hi" className="mt-2 text-sm text-zinc-600">गर्भावस्था में आयरन की गोली कितने दिन खानी चाहिए?</p>
+              <p lang="hi" className="mt-2 text-lg font-semibold leading-snug">गर्भावस्था में आयरन की गोली हर दिन कम से कम 100 दिनों तक लेनी चाहिए।</p>
+              <a href="#page" className="mt-3 inline-block text-xs font-semibold text-[#9a3412] underline-offset-4 hover:underline">
+                Source: antenatal care guidelines 2010, page 37
+              </a>
+            </figure>
           </div>
         </section>
       </div>
 
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-24 lg:grid-cols-[1fr_1.2fr] lg:items-start lg:px-8">
+      <section id="page" className="mx-auto grid max-w-7xl scroll-mt-10 gap-10 px-5 py-24 lg:grid-cols-[1fr_1.2fr] lg:items-start lg:px-8">
         <div data-reveal className="flex flex-col gap-4 lg:sticky lg:top-24">
           <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Every answer shows its page.</h2>
           <p className="max-w-[48ch] leading-relaxed text-muted">
@@ -115,9 +124,9 @@ export function Landing() {
               cover get a plain no, never a guess.
             </p>
           </div>
-          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <ul className="flex flex-wrap content-start gap-2">
             {DANGER.map((d) => (
-              <li key={d} className="border-t border-danger/25 pt-3 font-medium">
+              <li key={d} className="rounded-full border border-danger/30 bg-surface/70 px-4 py-2 font-medium">
                 {d}
               </li>
             ))}
@@ -125,10 +134,10 @@ export function Landing() {
         </div>
       </section>
 
-      <div className="relative isolate overflow-hidden bg-[#9a3412]">
+      <div className="relative isolate overflow-hidden" style={{ background: BRAND.deep }}>
         {webgl && (
           <WhenVisible className="absolute inset-0">
-            <WavesBackground color={0x9a3412} />
+            <WavesBackground color={parseInt(BRAND.deep.slice(1), 16)} />
           </WhenVisible>
         )}
         <section className="relative mx-auto max-w-7xl px-5 py-28 lg:px-8">

@@ -236,7 +236,7 @@ export function AskApp() {
               role="radio"
               aria-checked={lang === l.id}
               onClick={() => setLang(l.id)}
-              className={`rounded-full px-3 py-1.5 text-sm ${lang === l.id ? "bg-accent text-white" : "text-muted"}`}
+              className={`rounded-full px-3 py-1.5 text-sm ${lang === l.id ? "bg-accent text-on-accent" : "text-muted"}`}
             >
               {l.label}
             </button>
@@ -295,7 +295,7 @@ export function AskApp() {
             onChange={(e) => setTyped(e.target.value)}
             className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2.5 text-base"
           />
-          <button disabled={phase !== "idle"} className="rounded-xl bg-accent px-4 font-semibold text-white active:scale-[0.98] disabled:opacity-50">
+          <button disabled={phase !== "idle"} className="rounded-xl bg-accent px-4 font-semibold text-on-accent active:scale-[0.98] disabled:opacity-50">
             {t("ask", lang)}
           </button>
         </div>
@@ -329,7 +329,7 @@ export function AskApp() {
 
           {r.kind === "refer" && (
             <div className="mt-4 flex flex-col gap-2">
-              <a href="tel:108" className="rounded-xl bg-danger py-3 text-center text-lg font-semibold text-white active:scale-[0.98]">
+              <a href="tel:108" className="rounded-xl bg-danger py-3 text-center text-lg font-semibold text-on-danger active:scale-[0.98]">
                 {t("call108", lang)}
               </a>
               {r.facility && (
