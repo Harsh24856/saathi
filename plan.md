@@ -92,6 +92,7 @@ The full API (PyTorch, Whisper, reranker, MMS voices: about 1 GB of packages and
 - [x] Danger router ported to TypeScript with a check against the eval set (`node --test src/lib/danger.test.ts`)
 - [x] Pushed to GitHub, imported in Vercel (root `web`), Neon `saathi-db` (free, iad1) connected, deployed. Checked live: pages, danger referral, off-topic refusal, supervisor stats; model cold start about 5 s
 - [ ] Set `ANTHROPIC_API_KEY` in Vercel for answers (billed; skipped for now)
+- [ ] Or set `GROQ_API_KEY` (free tier): answers from `openai/gpt-oss-120b` with strict JSON output, used only when no Anthropic key is set; expect weaker Punjabi and Hindi
 
 ### Run it
 ```bash

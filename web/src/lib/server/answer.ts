@@ -6,7 +6,7 @@ import { isDanger, langOf, type Lang } from "../danger";
 // Port of api/saathi/answer.py for the Vercel build. Keep the two in step.
 const MODEL = process.env.SAATHI_MODEL ?? "claude-opus-5-5";
 // Cosine similarity of the closest chunk (e5-small). Real questions scored 0.838 and up,
-// off-topic 0.799, an off-scope drug dose 0.820. Claude decides the ones above the line.
+// off-topic 0.799, an off-scope drug dose 0.820. The model decides the ones above the line.
 const MIN_SIMILARITY = 0.825;
 const PASSAGES = 5;
 
@@ -57,19 +57,56 @@ export type Result =
 
 let client: Anthropic | undefined;
 
+/** The model could not be reached (no key, outage, quota). The route turns it into a 503. */
+export class AnsweringUnavailable extends Error {}
+
+const prompt = (q: string, lang: Lang, hits: Hit[]) =>
+  `Passages:\n\n${hits.map((h, i) => `[${i + 1}] (${h.title}, page ${h.page})\n${h.text}`).join("\n\n")}` +
+  `\n\nAnswer in ${LANG_NAME[lang]}.\n\nQuestion: ${q}`;
+const NOT_ANSWERED: Verdict = { danger: false, answerable: false, answer: "", cited: [] };
+
+// Claude when ANTHROPIC_API_KEY is set, otherwise Groq when GROQ_API_KEY is set (Vercel build only;
+// the Python service is Claude only).
+const answerWith = (q: string, lang: Lang, hits: Hit[]) =>
+  !process.env.ANTHROPIC_API_KEY && process.env.GROQ_API_KEY ? groq(q, lang, hits) : claude(q, lang, hits);
+
+const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
+
+async function groq(q: string, lang: Lang, hits: Hit[]): Promise<Verdict> {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt(q, lang, hits) }],
+      // Strict mode: constrained decoding, so the reply always matches SCHEMA.
+      response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: SCHEMA } },
+      reasoning_effort: "low",
+      include_reasoning: false,
+      max_completion_tokens: 4000,
+    }),
+    signal: AbortSignal.timeout(45_000),
+  }).catch((e) => {
+    throw new AnsweringUnavailable(String(e));
+  });
+  if (!response.ok) throw new AnsweringUnavailable(`Groq ${response.status}: ${(await response.text()).slice(0, 300)}`);
+  const choice = (await response.json()).choices?.[0];
+  if (choice?.finish_reason !== "stop" || !choice.message?.content) return NOT_ANSWERED;
+  return JSON.parse(choice.message.content);
+}
+
 async function claude(q: string, lang: Lang, hits: Hit[]): Promise<Verdict> {
   client ??= new Anthropic();
-  const passages = hits.map((h, i) => `[${i + 1}] (${h.title}, page ${h.page})\n${h.text}`).join("\n\n");
   const response = await client.beta.messages.create({
     model: MODEL,
     max_tokens: 4000,
     system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: `Passages:\n\n${passages}\n\nAnswer in ${LANG_NAME[lang]}.\n\nQuestion: ${q}` }],
+    messages: [{ role: "user", content: prompt(q, lang, hits) }],
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
   } as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming); // fallbacks is newer than these SDK types
-  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return { danger: false, answerable: false, answer: "", cited: [] };
+  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return NOT_ANSWERED;
   const block = response.content.find((b: { type: string }) => b.type === "text");
   return JSON.parse(block && "text" in block ? block.text : "{}");
 }
@@ -82,7 +119,7 @@ export async function ask(q: string, district: string | null): Promise<Result> {
   const refuse: Result = { kind: "refuse", lang, text: TEXT.refuse[lang] };
   if (!hits.length || similarity < MIN_SIMILARITY) return log(district, refuse);
 
-  const out = await claude(q, lang, hits);
+  const out = await answerWith(q, lang, hits);
   if (out.danger) return refer(lang, district);
   const cited = [...new Set(out.cited)].sort((a, b) => a - b);
   // Citation check: an answer must cite, and only passages it was given.

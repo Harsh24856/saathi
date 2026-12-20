@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { ask } from "@/lib/server/answer";
+import { AnsweringUnavailable, ask } from "@/lib/server/answer";
 
 export const maxDuration = 60;
 
@@ -11,8 +11,8 @@ export async function POST(request: Request) {
   try {
     return Response.json(await ask(q, district));
   } catch (e) {
-    // No credentials, or Claude unavailable: the app shows its "try again" message.
-    if (e instanceof Anthropic.AnthropicError) return Response.json({ error: "answering is unavailable" }, { status: 503 });
+    // No credentials, or the model unavailable: the app shows its "try again" message.
+    if (e instanceof Anthropic.AnthropicError || e instanceof AnsweringUnavailable) return Response.json({ error: "answering is unavailable" }, { status: 503 });
     throw e;
   }
 }
