@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "node scripts/seed.mjs && next build",
+  "functions": {
+    "src/app/api/ask/route.ts": { "maxDuration": 60, "memory": 2048 }
+  }
+}

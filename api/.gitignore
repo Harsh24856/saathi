@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+data/guidelines/*
+!data/guidelines/.gitkeep
+data/pages/

@@ -1,0 +1,27 @@
+// Punjab's 23 districts on a tile grid (a cartogram: one tile each, placed roughly where the
+// district lies, north at the top). col and row are grid cells, not coordinates.
+export const DISTRICTS: { name: string; col: number; row: number }[] = [
+  { name: "Pathankot", col: 5, row: 0 },
+  { name: "Gurdaspur", col: 4, row: 1 },
+  { name: "Amritsar", col: 3, row: 1 },
+  { name: "Hoshiarpur", col: 5, row: 2 },
+  { name: "Tarn Taran", col: 2, row: 2 },
+  { name: "Kapurthala", col: 3, row: 2 },
+  { name: "Jalandhar", col: 4, row: 2 },
+  { name: "Shahid Bhagat Singh Nagar", col: 5, row: 3 },
+  { name: "Rupnagar", col: 6, row: 3 },
+  { name: "Ferozepur", col: 1, row: 3 },
+  { name: "Moga", col: 2, row: 3 },
+  { name: "Ludhiana", col: 3, row: 3 },
+  { name: "Fatehgarh Sahib", col: 4, row: 3 },
+  { name: "Sahibzada Ajit Singh Nagar", col: 6, row: 4 },
+  { name: "Fazilka", col: 0, row: 4 },
+  { name: "Faridkot", col: 1, row: 4 },
+  { name: "Barnala", col: 3, row: 4 },
+  { name: "Malerkotla", col: 4, row: 4 },
+  { name: "Patiala", col: 5, row: 4 },
+  { name: "Sri Muktsar Sahib", col: 1, row: 5 },
+  { name: "Bathinda", col: 2, row: 5 },
+  { name: "Sangrur", col: 4, row: 5 },
+  { name: "Mansa", col: 3, row: 5 },
+];
