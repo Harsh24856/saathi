@@ -82,7 +82,7 @@ eval/   evaluation set (JSONL) and the runner that feeds Verdict
 - [ ] Move Saathi from `lab.ts` to `projects.ts` in the portfolio; `npm run bake:art saathi` (portfolio repo is not in this workspace)
 - Notes: ShaderGradient 2.4 targets three 0.169; `Hero3D.tsx` shims two renamed shader chunks. Lenis is on `/` only: the guideline reader is a fixed, single-page view with nothing to scroll
 
-### 6. Vercel build (lighter, free): code ready, not deployed yet
+### 6. Vercel build (lighter, free): live at https://saathi-livid.vercel.app
 The full API (PyTorch, Whisper, reranker, MMS voices: about 1 GB of packages and 4.5 GB of models) cannot run in a Vercel function (250 MB, no GPU). The Vercel build is the same app with these swaps:
 - [x] API moved into Next.js route handlers: `/api/ask`, `/api/stats` (`web/src/lib/server/`), Neon over HTTP
 - [x] Query embedding with transformers.js and an 8-bit ONNX copy of the same e5-small model (cosine 0.998 against the Python vectors); downloaded into `/tmp` on a cold start (144 MB)
@@ -90,7 +90,7 @@ The full API (PyTorch, Whisper, reranker, MMS voices: about 1 GB of packages and
 - [x] Speech in and out by the browser (Web Speech API): Chrome sends audio to Google; no Punjabi voice on many phones, so the answer is then text only. Voice needs a connection; typed questions still queue offline
 - [x] Guideline pages and passage boxes exported once (`uv run python -m saathi.export`) to `web/public/pages/` and `web/data/seed.json.gz`; the build step `scripts/seed.mjs` loads Neon when it is empty
 - [x] Danger router ported to TypeScript with a check against the eval set (`node --test src/lib/danger.test.ts`)
-- [ ] Push to GitHub, import the repo in Vercel with root directory `web`, connect the Neon database, deploy
+- [x] Pushed to GitHub, imported in Vercel (root `web`), Neon `saathi-db` (free, iad1) connected, deployed. Checked live: pages, danger referral, off-topic refusal, supervisor stats; model cold start about 5 s
 - [ ] Set `ANTHROPIC_API_KEY` in Vercel for answers (billed; skipped for now)
 
 ### Run it
